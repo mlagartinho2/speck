@@ -1,3 +1,4 @@
+```md
 # Constitution
 
 This document defines the non-negotiable engineering principles for this repository.
@@ -94,4 +95,80 @@ All new code and refactors MUST follow these principles. If a spec implies viola
 - Avoid deep inheritance hierarchies (guideline: max depth 1, with justification).
 
 ### Enforced By Tests & Review
-- If a feature
+- If a feature appears to require violating SOLID/composition, the PR MUST:
+  - explain why, and
+  - propose a refactor plan in the spec.
+
+---
+
+## 6) Architecture Boundaries
+- Separate concerns into clear modules/packages (names can vary, boundaries cannot):
+  - `api` (public fluent interface)
+  - `core` (execution engine, policies, orchestration)
+  - `protocol-rest` (REST adapter implementations)
+  - `protocol-soap` (SOAP adapter implementations)
+  - `config` (configuration parsing/validation)
+- Protocol adapters MUST NOT leak protocol details into the fluent API.
+- `core` MUST be framework-light (avoid binding core logic to a specific HTTP/SOAP framework).
+
+## 7) Public API Stability
+- Public API changes require:
+  - a spec update
+  - migration notes (in spec or `CHANGELOG.md`)
+  - backward compatibility where feasible
+- Public APIs MUST be documented via Javadoc.
+- Prefer adding new methods/types rather than breaking changes.
+
+## 8) Error Handling & Resilience
+- Errors MUST be explicit, typed, and actionable.
+- No silent failures.
+- Provide:
+  - clear exception hierarchy (e.g., `ServiceCallException`, `ConfigException`)
+  - root cause preservation
+  - configurable retries/timeouts at the execution layer when specified
+
+## 9) Security & Secrets
+- Never log secrets (tokens, passwords, keys, raw SOAP headers with credentials).
+- Secrets MUST come from secure sources (env vars, secret managers) and MUST NOT be committed.
+- Input validation is required for all externally-sourced configuration.
+
+## 10) Observability
+- Key operations SHOULD emit structured logs and provide metrics hooks where specified.
+- Correlation IDs SHOULD be supported where possible.
+- Logging MUST be minimal by default and configurable by the consumer.
+
+## 11) Code Quality Standards
+- Follow the repository build configuration for Java version and toolchain.
+- Style rules:
+  - Keep methods small and single-purpose
+  - Prefer immutability
+  - Avoid “clever” code
+- Changed code MUST NOT introduce new warnings without justification.
+
+## 12) Dependency Rules
+- Minimize dependencies.
+- Prefer standard library + well-known, stable libraries.
+- Any new dependency requires:
+  - justification in the spec
+  - license compatibility confirmation
+
+## 13) Definition of Done
+A change is “done” only if:
+- Spec updated (if needed) and acceptance criteria satisfied
+- Tests added/updated and passing in CI
+- Public API documented (if changed)
+- No new lint/static analysis issues
+- The fluent interface remains consistent across REST/SOAP
+- SOLID + composition rules are satisfied
+
+---
+
+## 14) Agent Operating Instructions (Copilot Agent)
+When working in this repo, the agent MUST:
+- Read the relevant spec before changing code
+- Implement via TDD (tests first)
+- Keep changes minimal and aligned to the spec
+- Refactor only with green tests
+- Prefer improving clarity over adding abstraction
+- If blocked by missing requirements: update the spec first, then continue
+```
